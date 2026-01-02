@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, PanInfo } from 'framer-motion';
 import { sampleExperiment } from '@/lib/experiments';
 import type { LabItem, EquipmentType, Reagent, ExperimentStep } from '@/lib/types';
@@ -19,10 +19,18 @@ export default function ChemSimLabPage() {
   const [aiGuidance, setAiGuidance] = useState<{ guidance: string; isCorrect: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<{ isExperimentComplete: boolean; completionReason: string } | null>(null);
+  const [lastInteractionToast, setLastInteractionToast] = useState<{title: string, description: string} | null>(null);
   
   const workbenchRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement | null>>(new Map());
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (lastInteractionToast) {
+      toast(lastInteractionToast);
+      setLastInteractionToast(null);
+    }
+  }, [lastInteractionToast, toast]);
 
   const addLabItem = (type: EquipmentType) => {
     const newItem: LabItem = {
@@ -39,7 +47,7 @@ export default function ChemSimLabPage() {
     setLabItems(prevItems => prevItems.map(item => {
       if (item.id === itemId && item.contents) {
         if(item.contents.volume > 0 && item.contents.reagent?.id !== reagent.id) {
-            toast({ title: 'Mixing not implemented', description: 'This simulation does not support mixing different reagents yet.', variant: 'destructive'});
+            setLastInteractionToast({ title: 'Mixing not implemented', description: 'This simulation does not support mixing different reagents yet.', variant: 'destructive'});
             return item;
         }
         const newVolume = item.contents.volume + volume;
@@ -113,7 +121,7 @@ export default function ChemSimLabPage() {
                     target.contents.color = '#FFB6C1'; // Pink for titration
                     trackStep(sampleExperiment.steps[2]);
                 } else {
-                   toast({ title: 'Mixing not implemented', description: 'This simulation does not support complex mixing yet.', variant: 'destructive'});
+                   setLastInteractionToast({ title: 'Mixing not implemented', description: 'This simulation does not support complex mixing yet.', variant: 'destructive'});
                    return prevItems;
                 }
               } else {
@@ -127,7 +135,7 @@ export default function ChemSimLabPage() {
               newItems[sourceIndex] = source;
               newItems[targetIndex] = target;
               
-              toast({ title: "Pour Complete", description: `Poured into ${target.type}.`});
+              setLastInteractionToast({ title: "Pour Complete", description: `Poured into ${target.type}.`});
               trackStep(sampleExperiment.steps[0]);
             }
             return newItems;
@@ -162,7 +170,7 @@ export default function ChemSimLabPage() {
                if(item.id === draggedItem.id) return {...item, isHeating: true};
                return item;
            }));
-           toast({ title: "Heating", description: `Started heating the ${draggedItem.type}.`});
+           setLastInteractionToast({ title: "Heating", description: `Started heating the ${draggedItem.type}.`});
            trackStep(sampleExperiment.steps[3]);
            setTimeout(() => {
                 setLabItems(prev => prev.map(item => ({...item, isHeating: false})));
