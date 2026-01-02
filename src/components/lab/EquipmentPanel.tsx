@@ -3,7 +3,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { EquipmentType } from "@/lib/types";
-import { Beaker, Flask, Flame } from "lucide-react";
+import { Beaker, FlaskRound, Flame } from "lucide-react";
 
 interface EquipmentPanelProps {
   onAddItem: (type: EquipmentType) => void;
@@ -11,7 +11,7 @@ interface EquipmentPanelProps {
 
 const equipmentList: { type: EquipmentType, name: string, icon: React.ReactNode }[] = [
   { type: 'beaker', name: 'Beaker', icon: <Beaker /> },
-  { type: 'flask', name: 'Flask', icon: <Flask /> },
+  { type: 'flask', name: 'Flask', icon: <FlaskRound /> },
   { type: 'burner', name: 'Burner', icon: <Flame /> },
 ];
 
